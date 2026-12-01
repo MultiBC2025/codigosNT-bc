@@ -2672,8 +2672,14 @@ function solicitarAccesoNetflixAutomatizado(correo, perfil, botonPresionado) {
     var urlCrear = URL_APPS_SCRIPT_AUTOMATIZADO + "?accion=crear&correo=" + encodeURIComponent(correo) +
                      "&perfil=" + encodeURIComponent(perfil) + "&t=" + new Date().getTime();
 
-    fetch(urlCrear)
-        .then(function (response) { return response.json(); })
+    var ctrlCrear = null;
+    var tiempoCrear = null;
+    try {
+        ctrlCrear = new AbortController();
+        tiempoCrear = setTimeout(function(){ try { ctrlCrear.abort(); } catch (eAbCrear) {} }, 10000);
+    } catch (eCtrlCrear) { ctrlCrear = null; }
+    fetch(urlCrear, ctrlCrear ? { signal: ctrlCrear.signal } : undefined)
+        .then(function (response) { if (tiempoCrear) clearTimeout(tiempoCrear); return response.json(); })
         .then(async function (dataCrear) {
             if (!dataCrear.success || !dataCrear.jobId) {
                 throw new Error(dataCrear.motivo || "No se pudo crear la solicitud");
@@ -2684,16 +2690,23 @@ function solicitarAccesoNetflixAutomatizado(correo, perfil, botonPresionado) {
                 var resp = await fetch(URL_APPS_SCRIPT_AUTOMATIZADO + "?accion=estado&jobId=" + encodeURIComponent(jobId) + "&t=" + new Date().getTime());
                 var data = await resp.json();
                 if (!data.success) throw new Error(data.motivo || "No se pudo leer el resultado");
+                if (typeof _servidorEnLinea !== "undefined" && !_servidorEnLinea) {
+                    mostrarBotonHogarManual(visor);
+                    mostrarResultadoAutomatizado(visor, { resultado: "error", tipo: "", nombre: "", dispositivo: "", fecha: "", codigo: "", motivo: "El servidor no responde en este momento. Hazlo manual con el botón morado de la tarjeta." }, correo, nombreTitularAuto, jobId);
+                    return;
+                }
                 if (data.estado === "listo") {
                     mostrarResultadoAutomatizado(visor, data, correo, nombreTitularAuto, jobId);
                     return;
                 }
             }
+            mostrarBotonHogarManual(visor);
             mostrarResultadoAutomatizado(visor, { resultado: "error", tipo: "", nombre: "", dispositivo: "", fecha: "", codigo: "", motivo: "No se recibió respuesta en 2 minutos. Por favor intenta de nuevo o hazlo manual." }, correo, nombreTitularAuto, jobId);
         })
         .catch(function (error) {
             detenerCuentaAtrasAuto(visor);
-            visor.innerHTML = "<div style='color:#E50914; font-size:12px; margin-top:15px; text-align:center;'>ERROR DE CONEXIÓN: " + (error && error.message ? error.message : "intenta de nuevo") + "</div>";
+            mostrarBotonHogarManual(visor);
+            visor.innerHTML = "<div style='color:#E50914; font-size:12px; margin-top:15px; text-align:center;'>ERROR DE CONEXIÓN: " + (error && error.message ? error.message : "intenta de nuevo") + "</div><div style='font-size:12px; color:#666; margin-top:8px; text-align:center;'>Usa el botón morado de la tarjeta para hacerlo manual.</div>";
         })
         .finally(function () {
             botonPresionado.disabled = false;
@@ -2712,6 +2725,66 @@ function mostrarBotonHogarManual(visor) {
     var btn = tarjeta.querySelector('.hw-btn-hogar');
     if (btn) btn.style.display = '';
 }
+
+// ---- Señal de vida del servidor (revisión cada 2 s) ----
+// Pregunta al Apps Script si algún navegador de la Raspberry preguntó
+// por trabajo en los últimos 60 s (?accion=ping). Si no responde (sin
+// luz, sin internet, Apps Script caído) o dice que nadie está en
+// línea, muestra el botón morado manual en TODAS las tarjetas, de
+// inmediato, sin esperar los 2 minutos del sondeo. Cuando el servidor
+// vuelve, se vuelven a esconder solo los que mostró esta revisión
+// (los que mostró el Automático por correo no encontrado no se tocan).
+// Si el Apps Script es el viejo (sin acción ping), devuelve
+// "Acción no válida" pero responde: eso prueba que el servidor
+// contesta, así que se toma como en línea.
+var _intervaloSenalVida = null;
+var _servidorEnLinea = true;
+function mostrarBotonesManualesTodos() {
+    var botones = document.querySelectorAll('.hw-btn-hogar');
+    for (var i = 0; i < botones.length; i++) {
+        if (botones[i].style.display === 'none') {
+            botones[i].style.display = '';
+            botones[i].setAttribute('data-senal-vida', '1');
+        }
+    }
+}
+function ocultarBotonesManualesPorSenal() {
+    var botones = document.querySelectorAll('[data-senal-vida="1"]');
+    for (var i = 0; i < botones.length; i++) {
+        botones[i].style.display = 'none';
+        botones[i].removeAttribute('data-senal-vida');
+    }
+}
+function verificarSenalVida() {
+    if (!URL_APPS_SCRIPT_AUTOMATIZADO || URL_APPS_SCRIPT_AUTOMATIZADO.indexOf("PEGA_AQUI") !== -1) return;
+    var ctrlVida = null;
+    var tiempoVida = null;
+    try {
+        ctrlVida = new AbortController();
+        tiempoVida = setTimeout(function(){ try { ctrlVida.abort(); } catch (eAbVida) {} }, 3000);
+    } catch (eCtrlVida) { ctrlVida = null; }
+    fetch(URL_APPS_SCRIPT_AUTOMATIZADO + "?accion=ping&t=" + new Date().getTime(), ctrlVida ? { signal: ctrlVida.signal } : undefined)
+        .then(function (respVida) { if (tiempoVida) clearTimeout(tiempoVida); return respVida.json(); })
+        .then(function (dVida) {
+            var enLinea = false;
+            if (dVida && dVida.success && dVida.enLinea === true) enLinea = true;
+            else if (dVida && dVida.success === false && (dVida.motivo || "").indexOf("Acción no válida") !== -1) enLinea = true;
+            _servidorEnLinea = enLinea;
+            if (enLinea) ocultarBotonesManualesPorSenal();
+            else mostrarBotonesManualesTodos();
+        })
+        .catch(function () {
+            if (tiempoVida) clearTimeout(tiempoVida);
+            _servidorEnLinea = false;
+            mostrarBotonesManualesTodos();
+        });
+}
+function iniciarSenalVida() {
+    if (_intervaloSenalVida) return;
+    verificarSenalVida();
+    _intervaloSenalVida = setInterval(verificarSenalVida, 2000);
+}
+iniciarSenalVida();
 
 function mostrarResultadoAutomatizado(visor, data, correo, nombreTitular, jobId) {
     detenerCuentaAtrasAuto(visor);
@@ -3027,7 +3100,13 @@ document.addEventListener("DOMContentLoaded", function () {
 // Bloqueo de inspección (anti F12 / ver código). Disuade al usuario normal:
 // F12, Ctrl+Shift+I/J/C, Ctrl+U y clic derecho quedan bloqueados, y si se
 // abren las herramientas de desarrollador se cubre la pantalla.
+// EN MÓVIL NO SE MIDE EL TAMAÑO: en iPhone las barras del navegador y el
+// teclado achican la ventana más de 160 px sin que nadie esté
+// inspeccionando, y la página se tapaba sola al abrir. En computador
+// el bloqueo queda completo.
 (function(){
+    var esMovil = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) ||
+        (navigator.maxTouchPoints > 0 && /Macintosh/i.test(navigator.userAgent));
     document.addEventListener("contextmenu", function(e){ e.preventDefault(); return false; });
     document.addEventListener("keydown", function(e){
         var k = (e.key || "").toLowerCase();
@@ -3046,6 +3125,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
     function descubrir(){ if (aviso) { aviso.remove(); aviso = null; } }
     setInterval(function(){
+        if (esMovil) return; // en móvil nunca se tapa la página
         var abierto = (window.outerWidth - window.innerWidth > 160) || (window.outerHeight - window.innerHeight > 160);
         if (abierto) cubrir(); else descubrir();
     }, 1000);
