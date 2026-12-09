@@ -74,6 +74,10 @@
             --text-muted: #6c757d;
             --info-row-bg: #f8f9fa;
             --border-color: #dee2e6;
+            /* Rojo de error sobre el fondo de la tarjeta (sin cajón claro):
+               en modo claro es el rojo Netflix; en modo oscuro uno más
+               claro para que contraste con la tarjeta oscura. */
+            --auto-error: #E50914;
         }
 
         [data-theme="dark"] {
@@ -83,6 +87,7 @@
             --text-muted: #b0b0b0;
             --info-row-bg: #2a2a2a;
             --border-color: #444;
+            --auto-error: #ff6b6b;
         }
         
         .text-muted { color: var(--text-muted) !important; }
@@ -2292,8 +2297,8 @@ function pedirCodigo(correoCliente, boton) {
         .then(resultado => {
             if (resultado === "No encontrado") {
                 visor.innerHTML = HW_ON
-                    ? "<span style='color:var(--hw-blood);'>❌ Sin código reciente de Netflix</span><br><small style='color:#666; font-size:10px;'>Espera 10 segundos o solicítelo de nuevo en su dispositivo. Si necesitas codigo de Netflix Hogar, por favor oprime el boton *🔑 Activar Hogar / Código temp* para solicitarlo correctamente</small>"
-                    : "<span style='color:red;'>❌ Sin código reciente de Netflix</span><br><small style='color:#666; font-size:10px;'>Espera 10 segundos o solicítelo de nuevo en su dispositivo. Si necesitas codigo de Netflix Hogar, por favor oprime el boton *🔑 Activar Hogar / Código temp* para solicitarlo correctamente</small>";
+                    ? "<span style='color:var(--hw-blood);'>❌ Sin código reciente de Netflix</span><br><small style='color:var(--text-muted); font-size:10px;'>Espera 10 segundos o solicítelo de nuevo en su dispositivo. Si necesitas codigo de Netflix Hogar, por favor oprime el boton *🔑 Activar Hogar / Código temp* para solicitarlo correctamente</small>"
+                    : "<span style='color:red;'>❌ Sin código reciente de Netflix</span><br><small style='color:var(--text-muted); font-size:10px;'>Espera 10 segundos o solicítelo de nuevo en su dispositivo. Si necesitas codigo de Netflix Hogar, por favor oprime el boton *🔑 Activar Hogar / Código temp* para solicitarlo correctamente</small>";
             } else if (resultado === "Pendiente...") {
                 visor.innerText = "📩 Buscando código de Netflix...";
                 visor.style.color = "orange";
@@ -2352,7 +2357,7 @@ function pedirCodigoDisney(correoCliente, boton) {
             if (resultado.includes("No encontrado")) {
                 visor.innerHTML = HW_ON
                     ? "<span style='color:var(--hw-blood);'>❌ Sin código reciente de Disney</span><br><small style='color:var(--text-muted); font-size:10px;'>Espera 10 segundos o solicítelo de nuevo en su dispositivo</small>"
-                    : "<span style='color:red;'>❌ Sin código reciente de Disney</span><br><small style='color:#666; font-size:10px;'>Espera 10 segundos o solicítelo de nuevo en su dispositivo</small>";
+                    : "<span style='color:red;'>❌ Sin código reciente de Disney</span><br><small style='color:var(--text-muted); font-size:10px;'>Espera 10 segundos o solicítelo de nuevo en su dispositivo</small>";
             } else if (resultado === "Pendiente...") {
                 visor.innerText = "📩 Código ya usado... Solicitelo nuevamente si se trató de un error";
                 visor.style.color = "orange";
@@ -2546,7 +2551,7 @@ function solicitarAccesoNetflix(correo, perfil, botonPresionado) {
         .catch(error => {
             visor.innerHTML = HW_ON
                 ? "<div style='color:var(--hw-blood); font-size:11px; margin-top:15px; text-align:center; font-weight:800;'>⚠️ ERROR DE CONEXIÓN.</div>"
-                : "<div style='color:#E50914; font-size:11px; margin-top:15px; text-align:center;'>⚠️ ERROR DE CONEXIÓN.</div>";
+                : "<div style='color:var(--auto-error); font-size:11px; margin-top:15px; text-align:center;'>⚠️ ERROR DE CONEXIÓN.</div>";
         })
         .finally(() => {
             botonPresionado.disabled = false;
@@ -2591,7 +2596,7 @@ function mostrarBuscandoAuto(visor) {
     var hwOn = (typeof HW_ON !== 'undefined') ? HW_ON : false;
     visor.innerHTML = hwOn
         ? "<div style='margin-top:15px; padding:15px; text-align:center; background: var(--info-row-bg); border-radius: 12px; border: 1px dashed var(--hw-pumpkin);'><div style='color:var(--hw-pumpkin); font-size:12px; font-weight:800; letter-spacing:1px;'>BUSCANDO Y AUTORIZANDO HOGAR... (AUTOMATIZADO)</div><div class='cuenta-atras-auto' style='font-size:22px; font-weight:900; margin-top:8px;'>2:00</div><div style='font-size:11px; margin-top:6px;'>Por favor no cierres esta página. Tiempo estimado: 2 minutos.</div></div>"
-        : "<div style='margin-top:15px; padding:15px; text-align:center; background: #fffcf0; border-radius: 12px; border: 1px dashed #daa520;'><div style='color:#daa520; font-size:12px; font-weight:bold; letter-spacing:1px;'>BUSCANDO Y AUTORIZANDO HOGAR... (AUTOMATIZADO)</div><div class='cuenta-atras-auto' style='font-size:22px; font-weight:900; margin-top:8px;'>2:00</div><div style='font-size:11px; color:#666; margin-top:6px;'>Por favor no cierres esta página. Tiempo estimado: 2 minutos.</div></div>";
+        : "<div style='margin-top:15px; padding:15px; text-align:center; color:#212529; background: #fffcf0; border-radius: 12px; border: 1px dashed #daa520;'><div style='color:#daa520; font-size:12px; font-weight:bold; letter-spacing:1px;'>BUSCANDO Y AUTORIZANDO HOGAR... (AUTOMATIZADO)</div><div class='cuenta-atras-auto' style='font-size:22px; font-weight:900; margin-top:8px;'>2:00</div><div style='font-size:11px; color:#666; margin-top:6px;'>Por favor no cierres esta página. Tiempo estimado: 2 minutos.</div></div>";
     iniciarCuentaAtrasAuto(visor);
 }
 
@@ -2636,23 +2641,125 @@ function clicAutomatizado(correo, perfil, boton) {
         if (typeof solicitarAccesoNetflixAutomatizado === 'function') {
             solicitarAccesoNetflixAutomatizado(correo, perfil, boton);
         } else if (visor) {
-            visor.innerHTML = "<div style='color:#E50914; font-size:12px; margin-top:15px; text-align:center; font-weight:800;'>Esta copia de la página es vieja. Descarga la copia nueva de la página y vuelve a intentarlo.</div>";
+            visor.innerHTML = "<div style='color:var(--auto-error); font-size:12px; margin-top:15px; text-align:center; font-weight:800;'>Esta copia de la página es vieja. Descarga la copia nueva de la página y vuelve a intentarlo.</div>";
         }
     } catch (err) {
         if (visor) {
-            visor.innerHTML = "<div style='color:#E50914; font-size:12px; margin-top:15px; text-align:center;'>ERROR: " + (err && err.message ? err.message : "intenta de nuevo") + "</div>";
+            visor.innerHTML = "<div style='color:var(--auto-error); font-size:12px; margin-top:15px; text-align:center;'>ERROR: " + (err && err.message ? err.message : "intenta de nuevo") + "</div>";
         }
         if (boton) { boton.disabled = false; }
     }
 }
 window.clicAutomatizado = clicAutomatizado;
 
+
+// ---- Verificación de conexión antes de crear el trabajo (2026-12-09) ----
+// Al pulsar el botón amarillo, ANTES de crear el trabajo, se pregunta
+// con ?accion=ping cada 2 s (3 s de espera por llamada) si algún
+// navegador de la Raspberry está en línea.
+//   - enLinea === true: chulito verde "Conexión con el servidor
+//     establecida" (visible 1,5 s) y se sigue con el proceso normal.
+//   - 40 s sin ningún "sí": se cancela sin crear trabajo y sin esperar
+//     los 2 minutos; mensaje "Error de reconexión" y botón morado
+//     manual de inmediato.
+//   - Respuesta "Acción no válida" (el Apps Script desplegado es el
+//     viejo, sin acción ping): NO se toma como en línea bajo ningún
+//     concepto; se avisa que el puente necesita actualizarse y se
+//     muestra el botón manual. Nunca se finge que el servidor está vivo.
+var _puenteDesactualizado = false;
+
+// Un solo ping. Devuelve "en-linea", "sin-respuesta" o "puente-viejo".
+function pingUnaVezConexion() {
+    return new Promise(function (resolver) {
+        var ctrl = null;
+        var tiempo = null;
+        var resuelto = false;
+        function terminar(valor) {
+            if (resuelto) return;
+            resuelto = true;
+            if (tiempo) clearTimeout(tiempo);
+            resolver(valor);
+        }
+        try {
+            ctrl = new AbortController();
+            tiempo = setTimeout(function(){ try { ctrl.abort(); } catch (e) {} }, 3000);
+        } catch (e) { ctrl = null; }
+        fetch(URL_APPS_SCRIPT_AUTOMATIZADO + "?accion=ping&t=" + new Date().getTime(), ctrl ? { signal: ctrl.signal } : undefined)
+            .then(function (resp) { if (tiempo) clearTimeout(tiempo); return resp.json(); })
+            .then(function (d) {
+                if (d && d.success && d.enLinea === true) terminar("en-linea");
+                else if (d && d.success === false && (d.motivo || "").indexOf("Acción no válida") !== -1) terminar("puente-viejo");
+                else terminar("sin-respuesta");
+            })
+            .catch(function () { terminar("sin-respuesta"); });
+    });
+}
+
+function mostrarVerificandoConexion(visor) {
+    if (!visor) return;
+    detenerCuentaAtrasAuto(visor);
+    var hwOn = (typeof HW_ON !== 'undefined') ? HW_ON : false;
+    visor.innerHTML = hwOn
+        ? "<div style='margin-top:15px; padding:15px; text-align:center; background: var(--info-row-bg); border-radius: 12px; border: 1px dashed var(--hw-pumpkin);'><div style='color:var(--hw-pumpkin); font-size:12px; font-weight:800; letter-spacing:1px;'>VERIFICANDO CONEXIÓN CON EL SERVIDOR...</div><div style='font-size:11px; margin-top:6px;'>Por favor no cierres esta página.</div></div>"
+        : "<div style='margin-top:15px; padding:15px; text-align:center; background: #fffcf0; border-radius: 12px; border: 1px dashed #daa520;'><div style='color:#daa520; font-size:12px; font-weight:bold; letter-spacing:1px;'>VERIFICANDO CONEXIÓN CON EL SERVIDOR...</div><div style='font-size:11px; color:#666; margin-top:6px;'>Por favor no cierres esta página.</div></div>";
+}
+
+function mostrarChulitoConexion(visor) {
+    if (!visor) return;
+    visor.innerHTML = "<div style='margin-top:15px; padding:15px; text-align:center; background: #f0fff4; border-radius: 12px; border: 1px solid #198754;'><div style='font-size:26px; color:#198754; font-weight:900;'>✓</div><div style='font-size:13px; color:#198754; font-weight:800; margin-top:4px;'>Conexión con el servidor establecida</div></div>";
+}
+
+function mostrarErrorReconexion(visor) {
+    if (!visor) return;
+    detenerCuentaAtrasAuto(visor);
+    visor.innerHTML = "<div style='margin-top:15px; padding:15px; text-align:center; background: #fff5f5; border-radius: 12px; border: 1px solid #E50914;'><div style='font-size:14px; font-weight:900; color:#E50914;'>Error de reconexión</div><div style='font-size:12px; color:#555; margin-top:8px;'>No se pudo conectar con el servidor. Por favor hazlo manual con el botón morado de la tarjeta.</div></div>";
+    mostrarBotonHogarManual(visor);
+}
+
+function mostrarPuenteDesactualizado(visor) {
+    if (!visor) return;
+    detenerCuentaAtrasAuto(visor);
+    visor.innerHTML = "<div style='margin-top:15px; padding:15px; text-align:center; background: #fff5f5; border-radius: 12px; border: 1px solid #E50914;'><div style='font-size:14px; font-weight:900; color:#E50914;'>No se pudo verificar la conexión</div><div style='font-size:12px; color:#555; margin-top:8px;'>El puente de Apps Script necesita actualizarse para verificar si el servidor está en línea. Por favor hazlo manual con el botón morado de la tarjeta.</div></div>";
+    mostrarBotonHogarManual(visor);
+}
+
+// Verifica la conexión ANTES de crear el trabajo. Si el servidor
+// responde que sí, sigue el proceso normal; si no, cancela.
+async function verificarConexionAntesDeCrear(correo, perfil, botonPresionado, textoOriginal, visor, nombreTitularAuto) {
+    mostrarVerificandoConexion(visor);
+    var inicio = Date.now();
+    var LIMITE_MS = 40000;
+    while (Date.now() - inicio < LIMITE_MS) {
+        var resultadoPing = await pingUnaVezConexion();
+        if (resultadoPing === "en-linea") {
+            mostrarChulitoConexion(visor);
+            await new Promise(function (res) { setTimeout(res, 1500); });
+            crearTrabajoYEsperar(correo, perfil, botonPresionado, textoOriginal, visor, nombreTitularAuto);
+            return;
+        }
+        if (resultadoPing === "puente-viejo") {
+            _puenteDesactualizado = true;
+            if (botonPresionado) { botonPresionado.disabled = false; botonPresionado.innerHTML = textoOriginal; }
+            mostrarPuenteDesactualizado(visor);
+            return;
+        }
+        if (Date.now() - inicio >= LIMITE_MS) break;
+        await new Promise(function (res) { setTimeout(res, 2000); });
+    }
+    if (botonPresionado) { botonPresionado.disabled = false; botonPresionado.innerHTML = textoOriginal; }
+    mostrarErrorReconexion(visor);
+}
+
 function solicitarAccesoNetflixAutomatizado(correo, perfil, botonPresionado) {
     var visor = buscarVisorAuto(botonPresionado, correo);
     if (!visor) return;
     if (!URL_APPS_SCRIPT_AUTOMATIZADO || URL_APPS_SCRIPT_AUTOMATIZADO.indexOf("PEGA_AQUI") !== -1) {
         detenerCuentaAtrasAuto(visor);
-        visor.innerHTML = "<div style='color:#E50914; font-size:12px; margin-top:15px; text-align:center; font-weight:800;'>Aún no está configurada la URL del proyecto Netflix Automatizado.</div>";
+        visor.innerHTML = "<div style='color:var(--auto-error); font-size:12px; margin-top:15px; text-align:center; font-weight:800;'>Aún no está configurada la URL del proyecto Netflix Automatizado.</div>";
+        // El botón amarillo no se queda muerto: se rehabilita para
+        // poder pulsarlo de nuevo tras configurar la URL.
+        botonPresionado.disabled = false;
+        botonPresionado.innerHTML = textoOriginal;
         return;
     }
     var textoOriginal = botonPresionado.innerHTML;
@@ -2669,6 +2776,16 @@ function solicitarAccesoNetflixAutomatizado(correo, perfil, botonPresionado) {
         }
     } catch (err) { console.log("No se pudo extraer el titular para el log"); }
 
+    // Antes de crear el trabajo se verifica la conexión con el servidor
+    // (ver verificarConexionAntesDeCrear): si no hay servidor, se cancela
+    // sin crear trabajo ni esperar los 2 minutos.
+    verificarConexionAntesDeCrear(correo, perfil, botonPresionado, textoOriginal, visor, nombreTitularAuto);
+}
+
+// Crea el trabajo (?accion=crear) y espera el resultado hasta 2 minutos.
+// Solo se llama después de que el ping confirmó que el servidor está en línea.
+function crearTrabajoYEsperar(correo, perfil, botonPresionado, textoOriginal, visor, nombreTitularAuto) {
+    mostrarBuscandoAuto(visor);
     var urlCrear = URL_APPS_SCRIPT_AUTOMATIZADO + "?accion=crear&correo=" + encodeURIComponent(correo) +
                      "&perfil=" + encodeURIComponent(perfil) + "&t=" + new Date().getTime();
 
@@ -2706,7 +2823,7 @@ function solicitarAccesoNetflixAutomatizado(correo, perfil, botonPresionado) {
         .catch(function (error) {
             detenerCuentaAtrasAuto(visor);
             mostrarBotonHogarManual(visor);
-            visor.innerHTML = "<div style='color:#E50914; font-size:12px; margin-top:15px; text-align:center;'>ERROR DE CONEXIÓN: " + (error && error.message ? error.message : "intenta de nuevo") + "</div><div style='font-size:12px; color:#666; margin-top:8px; text-align:center;'>Usa el botón morado de la tarjeta para hacerlo manual.</div>";
+            visor.innerHTML = "<div style='color:var(--auto-error); font-size:12px; margin-top:15px; text-align:center;'>ERROR DE CONEXIÓN: " + (error && error.message ? error.message : "intenta de nuevo") + "</div><div style='font-size:12px; color:var(--text-muted); margin-top:8px; text-align:center;'>Usa el botón morado de la tarjeta para hacerlo manual.</div>";
         })
         .finally(function () {
             botonPresionado.disabled = false;
@@ -2716,6 +2833,11 @@ function solicitarAccesoNetflixAutomatizado(correo, perfil, botonPresionado) {
 
 // Muestra el botón morado (manual) de la misma tarjeta del visor.
 // Solo se llama cuando el Automático falla por correo no encontrado.
+// El botón queda VISIBLE y HABILITADO en ese mismo momento: nunca se
+// deshabilitó, pero se pone disabled=false explícito para que ningún
+// estado anterior lo deje muerto. Se quita data-senal-vida para que
+// el latido no lo vuelva a esconder cuando el servidor regrese: el
+// botón que mostró el Automático por un fallo no se toca.
 function mostrarBotonHogarManual(visor) {
     if (!visor) return;
     var tarjeta = null;
@@ -2723,7 +2845,7 @@ function mostrarBotonHogarManual(visor) {
     if (!tarjeta) tarjeta = visor.parentElement;
     if (!tarjeta) return;
     var btn = tarjeta.querySelector('.hw-btn-hogar');
-    if (btn) btn.style.display = '';
+    if (btn) { btn.style.display = ''; btn.disabled = false; btn.removeAttribute('data-senal-vida'); }
 }
 
 // ---- Señal de vida del servidor (revisión cada 2 s) ----
@@ -2735,8 +2857,9 @@ function mostrarBotonHogarManual(visor) {
 // vuelve, se vuelven a esconder solo los que mostró esta revisión
 // (los que mostró el Automático por correo no encontrado no se tocan).
 // Si el Apps Script es el viejo (sin acción ping), devuelve
-// "Acción no válida" pero responde: eso prueba que el servidor
-// contesta, así que se toma como en línea.
+// "Acción no válida": eso NO prueba que la Raspberry esté viva,
+// así que nunca se toma como en línea. Solo marca el puente como
+// desactualizado para avisar que hay que desplegar el CON_PING.gs.
 var _intervaloSenalVida = null;
 var _servidorEnLinea = true;
 function mostrarBotonesManualesTodos() {
@@ -2744,6 +2867,7 @@ function mostrarBotonesManualesTodos() {
     for (var i = 0; i < botones.length; i++) {
         if (botones[i].style.display === 'none') {
             botones[i].style.display = '';
+            botones[i].disabled = false;
             botones[i].setAttribute('data-senal-vida', '1');
         }
     }
@@ -2768,7 +2892,7 @@ function verificarSenalVida() {
         .then(function (dVida) {
             var enLinea = false;
             if (dVida && dVida.success && dVida.enLinea === true) enLinea = true;
-            else if (dVida && dVida.success === false && (dVida.motivo || "").indexOf("Acción no válida") !== -1) enLinea = true;
+            if (dVida && dVida.success === false && (dVida.motivo || "").indexOf("Acción no válida") !== -1) _puenteDesactualizado = true;
             _servidorEnLinea = enLinea;
             if (enLinea) ocultarBotonesManualesPorSenal();
             else mostrarBotonesManualesTodos();
@@ -2857,7 +2981,11 @@ function mostrarResultadoAutomatizado(visor, data, correo, nombreTitular, jobId)
 
 function mostrarEncuestaAutomatizado(jobId, correo, nombreCliente, plataformaLog, codigoLog) {
     var idSeguro = String(jobId).replace(/[^a-zA-Z0-9]/g, '');
-    return "<div id='enc-auto-" + idSeguro + "' style='margin-top:15px; padding:15px; text-align:left; background: #ffffff; border-radius: 12px; border: 1px solid #ddd;'>"
+    // REGLA DE CONTRASTE (2026-12-09): el cajón de la encuesta es
+    // SIEMPRE blanco, así que su letra es SIEMPRE oscura (#212529),
+    // también en modo oscuro. Sin este color explícito, en modo oscuro
+    // la letra heredaba el blanco del tema y quedaba invisible.
+    return "<div id='enc-auto-" + idSeguro + "' style='margin-top:15px; padding:15px; text-align:left; background: #ffffff; color:#212529; border-radius: 12px; border: 1px solid #ddd;'>"
         + "<div style='font-size:13px; font-weight:800; text-align:center;'>Por favor, responde la siguiente encuesta, nos ayuda a mejorar nuestros servicios.</div>"
         + "<div style='font-size:13px; margin-top:12px;'>¿Funcionó?<br>"
         + "<label style='margin-right:12px;'><input type='radio' name='funciono-" + idSeguro + "' value='Sí'> Sí</label>"
@@ -2866,7 +2994,7 @@ function mostrarEncuestaAutomatizado(jobId, correo, nombreCliente, plataformaLog
         + "<label style='margin-right:12px;'><input type='radio' name='gustaria-" + idSeguro + "' value='Sí'> Sí</label>"
         + "<label><input type='radio' name='gustaria-" + idSeguro + "' value='No'> No</label></div>"
         + "<div style='font-size:13px; margin-top:10px;'>Comentarios: ¿qué puede estar fallando?<br>"
-        + "<textarea id='coment-" + idSeguro + "' rows='2' style='width:100%; font-size:13px;' placeholder='Escribe aquí tu comentario...'></textarea></div>"
+        + "<textarea id='coment-" + idSeguro + "' rows='2' style='width:100%; font-size:13px; background:#ffffff; color:#212529; border:1px solid #ccc; border-radius:6px;' placeholder='Escribe aquí tu comentario...'></textarea></div>"
         + "<div style='text-align:center; margin-top:12px;'><button type='button' onclick=\"enviarEncuestaAutomatizado('" + jobId + "', '" + correo.replace(/'/g, "") + "', this)\" style='background:#ffc107; color:#212529; border:none; padding:10px 20px; border-radius:10px; font-weight:800; cursor:pointer;'>Enviar encuesta</button></div>"
         + "<div id='msg-enc-" + idSeguro + "' style='font-size:12px; text-align:center; margin-top:8px;'></div>"
         + "</div>";
